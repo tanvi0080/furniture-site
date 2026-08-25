@@ -1,0 +1,52 @@
+{% extends 'Homehaven/base.html' %}
+{% block title %}Order Successful{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5" style="padding-bottom:200px;">
+
+  <h2 class="text-center text-success mb-4">
+    Order Successful 🎉
+  </h2>
+
+  <p class="text-center fs-5">
+    Order ID: <strong>#{{ order_id }}</strong>
+  </p>
+
+  <table class="table table-bordered mt-4 text-center align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Product Name</th>
+        <th>Price (₹)</th>
+        <th>Quantity</th>
+        <th>Total (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if orders %}
+        {% for order in orders %}
+        <tr>
+          <td>{{ order.order_product.pro_name }}</td>
+          <td>₹ {{ order.order_product.pro_price }}</td>
+          <td>{{ order.order_quantity }}</td>
+          <td>
+            ₹ {{ order.order_product.pro_price|floatformat:2 }}
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="4">No order items found</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <div class="text-center mt-4">
+    <a href="{% url 'downloadbill' order_id=order_id %}" class="btn btn-outline-dark px-4">  View Bill </a>
+  </div>
+  
+  <div class="text-center mt-4">
+    <a href="{% url 'shop' %}" class="btn btn-outline-dark px-4">  Continue Shopping </a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'Homehaven/base.html' %}
+{% load static %}
+
+{% block title %}Product{% endblock %}
+
+{% block content %}
+
+<!-- Product Details -->
+<div class="container py-5">
+    <div class="row g-5 align-items-center">
+        
+        <div class="col-md-6 text-center">
+            <img src="{{ product.pro_image.url }}" class="img-fluid rounded shadow-sm" style="max-height: 800px; object-fit: contain;">
+        </div>
+
+        <div class="col-md-6">
+            <h2>{{ product.pro_name }}</h2>
+            <p class="h3 text-primary">₹ {{ product.pro_price }}</p>
+            <form method="POST" action="{% url 'addcart' product.product_id %}">
+                {% csrf_token %}
+                <div class="row g-2 mb-3">
+                    <div class="col-5">
+                        <input type="number" name="quantity" class="form-control" min="1" value="1">
+                    </div>
+                    <div class="col-7">
+                        <button type="submit" class="btn btn-outline-primary w-100">🛒 Add To Cart</button>
+                    </div>
+                </div>
+            </form>
+            <a href="{% url 'shop' %}" class="btn btn-secondary mt-3"> ← Back to Shop </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'Homehaven/base.html' %}
+{% load static %}  <!-- This is OK AFTER extends -->
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+  <!-- Start Hero Section -->
+			<div class="hero">
+				<div class="container">
+					<div class="row justify-content-center">
+						<div class="col-lg-1">
+							<div class="intro-excerpt">
+								<h1>Login</h1>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		<!-- End Hero Section -->
+     
+        <!-- Start register Form -->
+	<div class="untree_co-section">
+      <div class="container">
+        <div class="block">
+          <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-5 pb-4">
+              <div class="row mb-5">
+
+              <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                  <label class="text-black" for="email">Email address</label>
+                  <input type="email" class="form-control" id="email" name="txt_email">
+                </div>
+
+                <div class="form-group ">
+                  <label class="text-black" for="password">Password</label>
+                  <input type="password" class="form-control" id="password" name="txt_password">
+               </div>
+
+               <div class="form-group mb-5">
+                 Don’t have an account?<a href="{% url 'register' %}">Register here</a>      
+              </div>
+              
+                <button type="submit" class="btn btn-primary-hover-outline">Login</button> 
+              </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End register Form -->
+{% endblock %}

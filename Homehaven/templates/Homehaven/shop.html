@@ -1,0 +1,150 @@
+{% extends 'Homehaven/base.html' %}
+{% load static %}
+{% block title %}Shop{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!--SEARCH & SORT -->
+    <form method="get" class="row g-3 mb-4 align-items-center">
+
+    <!-- Search box -->
+    <div class="col-md-4">
+        <div class="input-group">
+            <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Search products...">
+            <button class="btn" type="submit"><i class="fas fa-search"></i></button>
+        </div>
+    </div>
+
+    <!-- Sort dropdown -->
+    <div class="col-md-3">
+        <select name="sort" class="form-select" onchange="this.form.submit()">
+            <option value="">Sort By</option>
+            <option value="price_low" {% if request.GET.sort == 'price_low' %}selected{% endif %}>
+                Price: Low → High
+            </option>
+            <option value="price_high" {% if request.GET.sort == 'price_high' %}selected{% endif %}>
+                Price: High → Low
+            </option>
+            <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>
+                Name (A–Z)
+            </option>
+            <option value="latest" {% if request.GET.sort == 'latest' %}selected{% endif %}>
+                Latest
+            </option>
+        </select>
+    </div>
+    <!-- Keep category on submit -->
+    {% if request.GET.category %}
+        <input type="hidden" name="category" value="{{ request.GET.category }}">
+    {% endif %}
+</form>
+
+    <!-- CATEGORY BUTTONS -->
+    <div class="mb-4">
+        <a href="{% url 'shop' %}" class="btn btn-sm btn-outline {% if not request.GET.category %}active{% endif %}">
+            All
+        </a>
+        {% for cat in categories %}
+            <a href="{% url 'shop' %}?category={{ cat.cat_id }}"
+               class="btn btn-sm btn-outline {% if request.GET.category == cat.cat_id|stringformat:'s' %}active{% endif %}">
+                {{ cat.cat_name }}
+            </a>
+        {% endfor %}
+    </div>
+    <!-- PRODUCTS GRID -->
+    <div class="row">
+        {% for product in products %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 shadow-sm">
+                
+                <img id="productImg" src="{{ product.pro_image.url }}" class="card-img-top img-fluid" style="cursor:zoom-in;height:320px; object-fit:cover;">
+                <div class="card-body text-center">
+                    <h6>{{ product.pro_name }}</h6>
+                    <p class="fw-bold">₹ {{ product.pro_price }}</p>
+                    <a href="{% url 'product' product.product_id %}" class="btn btn-sm btn-primary w-100">
+                        View Product
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-center">No products found.</p>
+        {% endfor %}
+    </div>
+    <!--PAGINATION -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                    Previous
+                </a>
+            </li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                        {{ num }}
+                    </a>
+                </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                    Next
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+<script>
+function magnify(imgID, zoom) {
+    let img = document.getElementById(imgID);
+    let glass = document.createElement("div");
+    glass.style.position = "absolute";
+    glass.style.border = "2px solid black";
+    glass.style.borderRadius = "50%";
+    glass.style.width = "120px";
+    glass.style.height = "120px";
+    glass.style.cursor = "none";
+    glass.style.display = "none";
+    glass.style.backgroundRepeat = "no-repeat";
+    img.parentElement.appendChild(glass);
+    glass.style.backgroundImage = "url('" + img.src + "')";
+    glass.style.backgroundSize =
+        (img.width * zoom) + "px " + (img.height * zoom) + "px";
+    let bw = 2;
+    let w = glass.offsetWidth / 2;
+    let h = glass.offsetHeight / 2;
+    img.addEventListener("mouseenter", () => glass.style.display = "block");
+    img.addEventListener("mouseleave", () => glass.style.display = "none");
+    img.addEventListener("mousemove", moveMagnifier);
+    glass.addEventListener("mousemove", moveMagnifier);
+    function moveMagnifier(e) {
+        e.preventDefault();
+        let pos = getCursorPos(e);
+        let x = pos.x;
+        let y = pos.y;
+        if (x > img.width - w / zoom) x = img.width - w / zoom;
+        if (x < w / zoom) x = w / zoom;
+        if (y > img.height - h / zoom) y = img.height - h / zoom;
+        if (y < h / zoom) y = h / zoom;
+        glass.style.left = (x - w) + "px";
+        glass.style.top = (y - h) + "px";
+        glass.style.backgroundPosition =
+            "-" + ((x * zoom) - w + bw) + "px -" +
+            ((y * zoom) - h + bw) + "px";
+    }
+    function getCursorPos(e) {
+        let rect = img.getBoundingClientRect();
+        let x = e.pageX - rect.left - window.pageXOffset;
+        let y = e.pageY - rect.top - window.pageYOffset;
+        return { x, y };
+    }
+}
+magnify("productImg", 2);
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'Homehaven/base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="mb-4">My Profile</h2>
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h4 class="card-title mb-3">Personal Details</h4>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Name:</strong> {{ user.user_fname }} {{ user.user_lname }}</li>
+            <li class="list-group-item"><strong>Email:</strong> {{ user.user_email }}</li>
+            <li class="list-group-item"><strong>Phone:</strong> {{ user.user_phone }}</li>
+        </ul>
+    </div>
+    <div class="form-group">
+        <a href="{% url 'changepassword' %}" style="color:rgb(19, 78, 73); font-weight: bold;" >Change Password</a>
+    </div>
+    <a href="{% url 'myorder' %}" class="btn btn-success">View My Orders</a>
+</div>
+
+{% endblock %}

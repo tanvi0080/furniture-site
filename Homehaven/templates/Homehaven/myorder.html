@@ -1,0 +1,53 @@
+{% extends 'Homehaven/base.html' %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: auto;">
+    <h2 style="text-align: center; margin-bottom: 20px;">My Orders</h2>
+
+    {% if orders %}
+    <table style="width: 100%; border-collapse: collapse; text-align: center;">
+        <thead style="background-color: #4CAF50; color: white;">
+            <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price (₹)</th>
+                <th>Total (₹)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td>{{ order.order_id }}</td>
+                <td>{{ order.created_at|date:"d M Y H:i" }}</td>
+                <td>{{ order.order_product.pro_name }}</td>
+                <td>{{ order.order_quantity }}</td>
+                <td>₹{{ order.order_product.pro_price }}</td>
+                <td>₹{{order.total_price }}</td>
+                <td>
+                    {% if order.order_status == "Pending" %}
+                        <span style="color: orange; font-weight: bold;">{{ order.order_status }}</span>
+                    {% elif order.order_status == "Completed" %}
+                        <span style="color: green; font-weight: bold;">{{ order.order_status }}</span>
+                    {% elif order.order_status == "Cancelled" %}
+                        <span style="color: red; font-weight: bold;">{{ order.order_status }}</span>
+                    {% else %}
+                        {{ order.order_status }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; margin-top: 20px; font-size: 18px;">You have no orders yet.</p>
+    {% endif %}
+</div>
+
+<!-- Add 200px space at the bottom -->
+<div style="height: 200px;"></div>
+
+{% endblock %}
